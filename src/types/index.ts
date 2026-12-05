@@ -22,3 +22,19 @@ export interface IBuyer {
     phone: string;
     address: string;
 }
+
+export interface IProductsResponse {
+    total: number;
+    items: IProduct[];
+}
+
+export interface IOrderRequest extends IBuyer {
+    payment: Exclude<TPayment, ''>;
+    total: number;
+    items: IProduct['id'][];
+}
+
+export interface IOrderResponse {
+    id: string;
+    total: number;
+}

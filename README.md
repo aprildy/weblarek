@@ -214,3 +214,28 @@ interface IBuyer {
     email: 'Укажите email',
 }
 ```
+
+## Слой коммуникации
+
+### Класс `WebLarekApi`
+
+Получает каталог и отправляет сформированный заказ. Использует композицию: экземпляр `Api` передаётся как `IApi`, а `WebLarekApi` делегирует ему HTTP-запросы.
+
+**Конструктор.** `constructor(api: IApi)` принимает клиент с методами `get` и `post`.
+
+**Поле.** `private readonly api: IApi` хранит переданный клиент.
+
+| Метод | Назначение |
+| --- | --- |
+| `getProducts(): Promise<IProductsResponse>` | Выполняет `GET /product/`. Возвращает объект с количеством товаров `total` и массивом `items` типа `IProduct[]`. |
+| `submitOrder(order: IOrderRequest): Promise<IOrderResponse>` | Выполняет `POST /order/` с данными заказа. Возвращает подтверждение с идентификатором заказа `id` и итоговой суммой `total`. |
+
+`IOrderRequest` использует поля `IBuyer` и включает выбранный способ оплаты, итоговую сумму `total` и массив идентификаторов товаров `items`. При ошибке запроса возвращаемый промис отклоняется.
+
+Для локального запуска создайте в корне проекта файл `.env` со строкой:
+
+```dotenv
+VITE_API_ORIGIN=https://larek.ffapi.ru
+```
+
+`API_URL` из `src/utils/constants.ts` добавляет к адресу путь `/api/weblarek`.

@@ -1,8 +1,11 @@
 import './scss/styles.scss';
 
+import { Api } from './components/base/Api';
+import { WebLarekApi } from './components/WebLarekApi';
 import { Basket } from './components/Models/Basket';
 import { Buyer } from './components/Models/Buyer';
 import { ProductCatalog } from './components/Models/ProductCatalog';
+import { API_URL } from './utils/constants';
 import { apiProducts } from './utils/data';
 
 const catalog = new ProductCatalog();
@@ -47,3 +50,14 @@ console.log('Ошибки после заполнения:', buyer.validate());
 buyer.clear();
 console.log('Данные после очистки:', buyer.getData());
 console.groupEnd();
+
+const webLarekApi = new WebLarekApi(new Api(API_URL));
+
+webLarekApi.getProducts()
+    .then(({ items }) => {
+        catalog.setProducts(items);
+        console.log('Каталог с сервера:', catalog.getProducts());
+    })
+    .catch((error: unknown) => {
+        console.error('Не удалось загрузить каталог:', error);
+    });
