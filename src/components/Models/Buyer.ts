@@ -1,7 +1,7 @@
-import type { IBuyer, TPayment } from '../../types';
+import type { IBuyer, TBuyerErrors } from '../../types';
 
 export class Buyer {
-    private payment: TPayment = '';
+    private payment: IBuyer['payment'] = '';
     private address = '';
     private phone = '';
     private email = '';
@@ -26,8 +26,8 @@ export class Buyer {
         this.setData({ payment: '', address: '', phone: '', email: '' });
     }
 
-    validate(): Partial<Record<keyof IBuyer, string>> {
-        const errors: Partial<Record<keyof IBuyer, string>> = {};
+    validate(): TBuyerErrors {
+        const errors: TBuyerErrors = {};
 
         if (!this.payment) errors.payment = 'Не выбран вид оплаты';
         if (!this.address.trim()) errors.address = 'Укажите адрес';

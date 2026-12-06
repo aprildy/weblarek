@@ -14,14 +14,16 @@ export interface IProduct {
     price: number | null;
 }
 
-export type TPayment = 'card' | 'cash' | '';
+export type TPayment = 'card' | 'cash';
 
 export interface IBuyer {
-    payment: TPayment;
+    payment: TPayment | '';
     email: string;
     phone: string;
     address: string;
 }
+
+export type TBuyerErrors = Partial<Record<keyof IBuyer, string>>;
 
 export interface IProductsResponse {
     total: number;
@@ -29,7 +31,7 @@ export interface IProductsResponse {
 }
 
 export interface IOrderRequest extends IBuyer {
-    payment: Exclude<TPayment, ''>;
+    payment: TPayment;
     total: number;
     items: IProduct['id'][];
 }
