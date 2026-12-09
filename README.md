@@ -8,6 +8,8 @@
 - src/ — исходные файлы проекта
 - src/components/ — папка с TypeScript-компонентами
 - src/components/base/ — папка с базовым кодом
+- src/components/Models/ — модели данных
+- src/components/View/ — компоненты представления
 
 Важные файлы:
 - index.html — HTML-файл главной страницы
@@ -45,7 +47,7 @@ yarn build
 # Интернет-магазин «Web-Larёk»
 «Web-Larёk» — это интернет-магазин с товарами для веб-разработчиков, где пользователи могут просматривать товары, добавлять их в корзину и оформлять заказы. Сайт предоставляет удобный интерфейс с модальными окнами для просмотра деталей товаров, управления корзиной и выбора способа оплаты, обеспечивая полный цикл покупки с отправкой заказов на сервер.
 
-В первой части проекта реализованы модели данных и клиент API. Результаты проверок моделей и загрузки каталога выводятся в консоль браузера.
+Приложение загружает каталог из API, позволяет собрать корзину и оформить заказ в два шага.
 
 ## Архитектура приложения
 
@@ -161,10 +163,11 @@ type TBuyerErrors = Partial<Record<keyof IBuyer, string>>;
 
 Хранит загруженный каталог и текущий товар для подробного просмотра.
 
-**Конструктор.** `constructor()` без параметров. В начале список пуст, товар для просмотра ещё не выбран.
+**Конструктор.** `constructor(events: IEvents)` принимает брокер событий. В начале список пуст, товар для просмотра ещё не выбран.
 
 | Поле | Тип | Назначение |
 | --- | --- | --- |
+| `events` | `IEvents` | Закрытая ссылка на брокер событий. |
 | `products` | `IProduct[]` | Закрытый массив всех товаров каталога. |
 | `selectedProduct` | `IProduct \| undefined` | Закрытое поле с товаром, выбранным для подробного просмотра. |
 
@@ -180,10 +183,11 @@ type TBuyerErrors = Partial<Record<keyof IBuyer, string>>;
 
 Хранит товары, выбранные для покупки, и рассчитывает количество позиций и итоговую стоимость.
 
-**Конструктор.** `constructor()` без параметров. В начале корзина пуста.
+**Конструктор.** `constructor(events: IEvents)` принимает брокер событий. В начале корзина пуста.
 
 | Поле | Тип | Назначение |
 | --- | --- | --- |
+| `events` | `IEvents` | Закрытая ссылка на брокер событий. |
 | `items` | `IProduct[]` | Закрытый массив товаров в корзине. |
 
 | Метод | Назначение |
@@ -200,10 +204,11 @@ type TBuyerErrors = Partial<Record<keyof IBuyer, string>>;
 
 Хранит данные покупателя, позволяет обновлять их по частям и сообщает, какие поля нужно заполнить.
 
-**Конструктор.** `constructor()` без параметров. Все поля изначально содержат пустые строки.
+**Конструктор.** `constructor(events: IEvents)` принимает брокер событий. Все поля изначально содержат пустые строки.
 
 | Поле | Тип | Назначение |
 | --- | --- | --- |
+| `events` | `IEvents` | Закрытая ссылка на брокер событий. |
 | `payment` | `IBuyer['payment']` | Закрытое поле с выбранным способом оплаты. |
 | `address` | `string` | Закрытое поле с адресом доставки. |
 | `phone` | `string` | Закрытое поле с контактным телефоном. |
@@ -249,3 +254,50 @@ VITE_API_ORIGIN=https://larek.ffapi.ru
 ```
 
 `API_URL` из `src/utils/constants.ts` добавляет к адресу путь `/api/weblarek`.
+
+## Слой представления (View)
+
+Компоненты наследуют `render(data?: Partial<T>): HTMLElement` от `Component<T>`. Данные передаются сеттерам для отображения. Без аргументов `render()` возвращает корневой элемент. Компоненты находят дочерние элементы и регистрируют обработчики в конструкторах.
+
+| Класс и назначение | Конструктор | Поля с DOM-элементами | Интерфейс отображения |
+| --- | --- | --- | --- |
+| `Header` — кнопка корзины и счётчик | `(container: HTMLElement, events: IEvents)` | `basketButton: HTMLButtonElement`, `counterElement: HTMLElement` | `set counter(value: number)` показывает размер корзины. |
+| `Gallery` — список карточек каталога | `(container: HTMLElement)` | Корневой элемент от `Component`. | `set items(value: HTMLElement[])` заменяет карточки, `set message(value: string)` выводит состояние загрузки или ошибку. |
+| `Card<T>` — общая основа трёх карточек | `protected (container: HTMLElement)` | `titleElement: HTMLElement`, `priceElement: HTMLElement`, `imageElement: HTMLImageElement \| null`, `categoryElement: HTMLElement \| null` | Сеттеры `title: string` и `price: IProduct['price']` выводят название и цену или «Бесценно». Если элементы есть в шаблоне, `image: string` задаёт адрес картинки, а `category: string` применяет класс из `categoryMap`. |
+| `CatalogCard` — карточка в каталоге | `(container: HTMLElement, events: IEvents, id: IProduct['id'])` | Элементы карточки наследуются от `Card`. | Сеттеры `Card`. Корневой элемент обрабатывает клик. |
+| `PreviewCard` — подробности товара | `(container: HTMLElement, events: IEvents)` | `descriptionElement: HTMLElement`, `actionButton: HTMLButtonElement` | В дополнение к сеттерам `Card`, `description: string` выводит описание, `buttonLabel: string` и `buttonDisabled: boolean` задают состояние кнопки. |
+| `BasketCard` — строка корзины | `(container: HTMLElement, events: IEvents, id: IProduct['id'])` | `indexElement: HTMLElement`, `removeButton: HTMLButtonElement` | `set index(value: number)` показывает номер позиции. |
+| `BasketView` — список покупок | `(container: HTMLElement, events: IEvents)` | `list: HTMLElement`, `totalElement: HTMLElement`, `checkoutButton: HTMLButtonElement` | `items: HTMLElement[]` обновляет список, `total: number` выводит сумму, `checkoutDisabled: boolean` управляет кнопкой «Оформить». |
+| `Modal` — общий контейнер диалога | `(container: HTMLElement, events: IEvents)` | `content: HTMLElement`, `closeButton: HTMLButtonElement` | `open(content: HTMLElement): void` показывает переданную разметку и добавляет `modal_active`. `close(): void` скрывает окно и отсоединяет содержимое. |
+| `Form<T>` — общая форма заказа | `protected (container: HTMLFormElement, onSubmit: () => void)` | `submitButton: HTMLButtonElement`, `errorElement: HTMLElement` | `set errors(value: string)` показывает сообщение, `set submitDisabled(value: boolean)` управляет кнопкой отправки. |
+| `OrderForm` — оплата и адрес | `(container: HTMLFormElement, events: IEvents)` | `cardButton: HTMLButtonElement`, `cashButton: HTMLButtonElement`, `addressInput: HTMLInputElement` | `payment: IBuyer['payment']` выделяет кнопку через `button_alt-active`, `address: string` заполняет поле адреса. |
+| `ContactsForm` — контакты покупателя | `(container: HTMLFormElement, events: IEvents)` | `emailInput: HTMLInputElement`, `phoneInput: HTMLInputElement` | Сеттеры `email: string` и `phone: string` заполняют поля. |
+| `Success` — подтверждение покупки | `(container: HTMLElement, events: IEvents)` | `totalElement: HTMLElement`, `closeButton: HTMLButtonElement` | `set total(value: number)` выводит подтверждённую сервером сумму. |
+
+Три карточки наследуют общий класс `Card<T>`. `OrderForm` и `ContactsForm` наследуют `Form<T>`. Содержимое модального окна — самостоятельные компоненты.
+
+Типы представлений добавлены в `src/types/index.ts`. Данные карточек и форм получены через `Pick` из `IProduct` и `IBuyer`, к ним добавлены параметры отображения, например подпись кнопки или сообщение об ошибке.
+
+## События
+
+| Событие | Источник и назначение |
+| --- | --- |
+| `catalog:changed` | `ProductCatalog` сохранил список товаров. |
+| `product:selected` | `ProductCatalog` сохранил товар для просмотра. |
+| `basket:changed` | `Basket` изменил содержимое. |
+| `buyer:changed` | `Buyer` обновил данные покупателя. |
+| `card:select` | Клик по карточке каталога. Данные события — `{ id: IProduct['id'] }`. |
+| `preview:toggle` | Клик по кнопке покупки или удаления в подробной карточке. |
+| `basket:remove` | Клик по кнопке удаления в корзине. Данные события — `{ id: IProduct['id'] }`. |
+| `basket:open` | Клик по кнопке корзины в шапке. |
+| `checkout:open` | Клик по кнопке «Оформить». |
+| `order:next` | Отправка формы доставки. |
+| `order:submit` | Отправка формы контактов. |
+| `buyer:input` | Изменение поля формы. Данные события — `Partial<IBuyer>`. |
+| `modal:close` | Клик по крестику, фону или кнопке на экране подтверждения. |
+
+## Презентер
+
+Презентер размещён в `src/main.ts`. Здесь создаются модели, представления и общий `EventEmitter`. Модели принимают `IEvents` в конструкторе. Подписки устанавливаются до запроса каталога.
+
+Презентер обрабатывает действия пользователя и вызывает методы моделей. После событий моделей он обновляет каталог, счётчик, корзину и поля форм. При открытии диалога он подготавливает разметку и передаёт её в `Modal`. Презентер проверяет заполненность каждого шага и собирает `IOrderRequest` из данных покупателя, общей стоимости и идентификаторов товаров. После успешного ответа он очищает модели и открывает подтверждение с суммой из ответа сервера. Пока запрос выполняется, повторная отправка и изменения корзины заблокированы. При отказе сервера данные сохраняются, а действия в активном окне снова доступны.
