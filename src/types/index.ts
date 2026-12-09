@@ -40,3 +40,38 @@ export interface IOrderResponse {
     id: string;
     total: number;
 }
+
+export type TProductEvent = Pick<IProduct, 'id'>;
+export type TCardView = Pick<IProduct, 'title' | 'price'>;
+export type TProductCardView = TCardView & Pick<IProduct, 'image' | 'category'>;
+export type TPreviewCardView = TProductCardView & Pick<IProduct, 'description'> & {
+    buttonLabel: string;
+    buttonDisabled: boolean;
+};
+export type TBasketCardView = TCardView & { index: number };
+
+export interface IHeaderView {
+    counter: number;
+}
+
+export interface IGalleryView {
+    items: HTMLElement[];
+    message: string;
+}
+
+export interface IBasketView {
+    items: HTMLElement[];
+    total: number;
+    checkoutDisabled: boolean;
+}
+
+export interface IFormView {
+    errors: string;
+    submitDisabled: boolean;
+}
+
+export type TOrderFormView = IFormView & Pick<IBuyer, 'payment' | 'address'>;
+export type TContactsFormView = IFormView & Pick<IBuyer, 'email' | 'phone'>;
+export type TSuccessView = Pick<IOrderResponse, 'total'>;
+
+export type TShopModal = 'preview' | 'basket' | 'order' | 'contacts' | 'success';

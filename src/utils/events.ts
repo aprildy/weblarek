@@ -1,0 +1,15 @@
+export const shopEvents = {
+  catalogChanged: 'catalog:changed',
+  productSelected: 'product:selected',
+  basketChanged: 'basket:changed',
+  buyerChanged: 'buyer:changed',
+  cardSelect: 'card:select',
+  previewToggle: 'preview:toggle',
+  basketRemove: 'basket:remove',
+  basketOpen: 'basket:open',
+  checkoutOpen: 'checkout:open',
+  orderNext: 'order:next',
+  orderSubmit: 'order:submit',
+  buyerInput: 'buyer:input',
+  modalClose: 'modal:close',
+} as const;

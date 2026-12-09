@@ -135,3 +135,7 @@ export function createElement<
     }
     return element;
 }
+
+export function formatPrice(price: number): string {
+    return `${price} синапсов`;
+}
