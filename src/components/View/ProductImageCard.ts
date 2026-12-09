@@ -26,6 +26,6 @@ export abstract class ProductImageCard<T extends TProductCardView> extends Card<
         this.categoryElement.textContent = value;
         this.categoryElement.classList.remove(...Object.values(categoryMap));
         const modifier = Object.entries(categoryMap).find(([name]) => name === value)?.[1];
-        this.categoryElement.classList.add(modifier ?? categoryMap.другое);
+        this.categoryElement.classList.add(modifier ?? categoryMap['другое']);
     }
 }
