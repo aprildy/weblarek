@@ -11,5 +11,5 @@ export const shopEvents = {
   orderNext: 'order:next',
   orderSubmit: 'order:submit',
   buyerInput: 'buyer:input',
-  modalClose: 'modal:close',
+  successContinue: 'success:continue',
 } as const;

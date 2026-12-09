@@ -20,6 +20,11 @@ export class ContactsForm extends Form<TContactsFormView> {
         });
     }
 
+    set inputsDisabled(value: boolean) {
+        this.emailInput.disabled = value;
+        this.phoneInput.disabled = value;
+    }
+
     set email(value: string) {
         this.emailInput.value = value;
     }

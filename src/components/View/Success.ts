@@ -12,7 +12,7 @@ export class Success extends Component<TSuccessView> {
         super(container);
         this.totalElement = ensureElement('.order-success__description', container);
         this.closeButton = ensureElement<HTMLButtonElement>('.order-success__close', container);
-        this.closeButton.addEventListener('click', () => events.emit(shopEvents.modalClose));
+        this.closeButton.addEventListener('click', () => events.emit(shopEvents.successContinue));
     }
 
     set total(value: number) {

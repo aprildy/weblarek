@@ -17,6 +17,10 @@ export class BasketView extends Component<IBasketView> {
         this.checkoutButton.addEventListener('click', () => events.emit(shopEvents.checkoutOpen));
     }
 
+    set itemsLocked(value: boolean) {
+        this.list.inert = value;
+    }
+
     set items(value: HTMLElement[]) {
         this.list.replaceChildren(...value);
     }

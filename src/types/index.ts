@@ -73,5 +73,3 @@ export interface IFormView {
 export type TOrderFormView = IFormView & Pick<IBuyer, 'payment' | 'address'>;
 export type TContactsFormView = IFormView & Pick<IBuyer, 'email' | 'phone'>;
 export type TSuccessView = Pick<IOrderResponse, 'total'>;
-
-export type TShopModal = 'preview' | 'basket' | 'order' | 'contacts' | 'success';

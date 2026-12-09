@@ -13,7 +13,7 @@ export abstract class Form<T extends IFormView> extends Component<T> {
 
         container.addEventListener('submit', (event) => {
             event.preventDefault();
-            onSubmit();
+            if (!this.submitButton.disabled) onSubmit();
         });
     }
 
