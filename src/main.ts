@@ -1,6 +1,7 @@
 import './scss/styles.scss';
 
 import { Api } from './components/base/Api';
+import { EventEmitter } from './components/base/Events';
 import { WebLarekApi } from './components/WebLarekApi';
 import { Basket } from './components/Models/Basket';
 import { Buyer } from './components/Models/Buyer';
@@ -8,9 +9,10 @@ import { ProductCatalog } from './components/Models/ProductCatalog';
 import { API_URL } from './utils/constants';
 import { apiProducts } from './utils/data';
 
-const catalog = new ProductCatalog();
-const basket = new Basket();
-const buyer = new Buyer();
+const events = new EventEmitter();
+const catalog = new ProductCatalog(events);
+const basket = new Basket(events);
+const buyer = new Buyer(events);
 const [firstProduct, secondProduct] = apiProducts.items;
 
 console.group('Каталог');

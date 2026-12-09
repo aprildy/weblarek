@@ -1,4 +1,6 @@
 import type { IBuyer, TBuyerErrors } from '../../types';
+import type { IEvents } from '../base/Events';
+import { shopEvents } from '../../utils/events';
 
 export class Buyer {
     private payment: IBuyer['payment'] = '';
@@ -6,11 +8,14 @@ export class Buyer {
     private phone = '';
     private email = '';
 
+    constructor(private readonly events: IEvents) {}
+
     setData(data: Partial<IBuyer>): void {
         this.payment = data.payment ?? this.payment;
         this.address = data.address ?? this.address;
         this.phone = data.phone ?? this.phone;
         this.email = data.email ?? this.email;
+        this.events.emit(shopEvents.buyerChanged);
     }
 
     getData(): IBuyer {
